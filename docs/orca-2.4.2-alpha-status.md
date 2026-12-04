@@ -20,3 +20,19 @@ Example files from the alpha: `examples/small-area-flow-orca-2.4.2-alpha.gcode.g
 `examples/toolchange-retraction-printer-value-orca-2.4.2-alpha.gcode.gz`, `examples/no-sparse-layers-orca-2.4.2-alpha.gcode.gz`, `examples/sign-orca-2.4.2-alpha-linux.gcode.gz`.
 
 Not checked on the alpha: #1068, #1103, #1117, #1118, #1130, the forum topic on brim, the fixed-ratio mixed filament case of release note 9, Windows and Linux builds (except the sign), and the GUI.
+
+## The 2.4.2 release (27 Nov 2026), two of the rows re-checked
+
+Checked on 4 Dec 2026 with the official `Snapmaker_Orca_Mac_universal_V2.4.2.dmg` (SHA-256 `4fcac3352090892a7f7c497483843dd60675bfdd9d51a04371ece1ef60d79549`), command line
+(`--allow-newer-file --slice 0`), macOS, Apple silicon, from the same two projects in `examples/`. Text only; neither file was run
+through the firmware or printed.
+
+| Issue | Project | 2.4.1 | 2.4.2-alpha | 2.4.2 | Check |
+|---|---|---|---|---|---|
+| [#1168](https://github.com/Snapmaker/OrcaSlicer/issues/1168) | `tower-right-edge-orca-2.4.1.3mf`, tower at X236.5 Y100 | 8 of 15 tool changes lower Z at the dock | 8 of 15 | 8 of 15, all 8 also un-retract there (80 mm) | `tools/dock_drops.py` |
+| [#966](https://github.com/Snapmaker/OrcaSlicer/issues/966) | `no-sparse-layers-project.3mf`, colour change at Z38 | tower at Z0.2 with the part at Z37.85 | same | same, 37.65 mm below the part, no warning | `tools/tower_below_print.py` |
+
+Snapmaker wrote on #1168 (12 Nov) that the December version would fix it; 2.4.2 is the November release and does not. Until it ships,
+the workaround in [orca-2.4.1-dock-travel.md](orca-2.4.1-dock-travel.md) (tower 5.6 mm further from the right edge on this plate) still
+applies. Files: `examples/tower-right-edge-orca-2.4.2.gcode.gz`, `examples/no-sparse-layers-orca-2.4.2.gcode.gz`. The other rows were not
+re-checked on the release.
