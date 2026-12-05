@@ -102,6 +102,26 @@ As a fidelity check, the firmware's own motion time lands next to the slicer's e
 
 **Confirmed by Snapmaker, 11 November 2026.** On the upstream issue, a Snapmaker developer [answered](https://github.com/Snapmaker/OrcaSlicer/issues/1149#issuecomment-6787079927) that the move to the tower after the print is finished is unnecessary and will be removed in the November version of Snapmaker Orca. Until that version is out, the workaround above still applies. Not yet checked: no build with the change exists to replay.
 
+**Extrusion mode after `G90`, 5 December 2026.** [hanwg666](https://forum.snapmaker.com/u/hanwg666) replayed a two-head arc-fitting file through this runner after [u1skew](https://github.com/vigohan95/u1skew) 0.3.0 and reported head 1 using 8,281 mm of filament instead of 963 mm ([forum 44673, post 4](https://forum.snapmaker.com/t/44673/4)). He attributes that to u1skew treating a `G90` after `M83` as absolute extrusion. Klipper keeps E relative across `G90`. I have not replayed his file, and I have not repeated the 72 replays in [his table](https://github.com/vigohan95/u1skew/blob/7595094a5/bench/DRYRUN_AB.md). Those figures are his.
+
+What I ran is the public regression added in 0.3.1 (`test_m83_survives_g90_on_arcs`), through `u1skew.core.correct_text` with `Skew(xy=0.005)`, on this input:
+
+```
+M83
+G90
+G1 X100 Y100 Z0.3
+G3 X120 Y100 I10 J0 E3
+G1 X130 E1
+```
+
+| checkout | commit | summed E on the written G1 lines | largest E |
+|---|---|---|---|
+| 0.3.0 | [`4d34db3`](https://github.com/vigohan95/u1skew/commit/4d34db3fb) | 77.500 mm | 3.000 mm |
+| 0.3.1 fix | [`84c65f4`](https://github.com/vigohan95/u1skew/commit/84c65f4d0) | 4.000 mm | 1.000 mm |
+| master on 5 Dec 2026 | [`7595094`](https://github.com/vigohan95/u1skew/commit/7595094a5) | 4.000 mm | 1.000 mm |
+
+Relative extrusion of that arc plus the next line is 4 mm. On 0.3.1 the arc becomes 50 `G1` segments of `E0.06` (3.00 mm) and the next line stays `E1.00`. On 0.3.0 the same 50 segments are written as `E0.06`, `E0.12`, ... `E3.00` (76.50 mm) and the next line is `E1.00`, so a firmware that is still in relative E would extrude 77.50 mm. This is `correct_text` only. It does not replay u1-klipper and it does not confirm the 8,281 mm figure.
+
 - No physics: no heating, no ooze, no flow, no real sensors. Motion time excludes heating waits.
 - Commands that wait on hardware are skipped and listed in every report: defect detection, timelapse, auto feed, flow calibration, bed mesh, chamber wait.
 - The start block before the first `;LAYER_CHANGE` is not run, because nozzle wiping and probing need sensors and nothing is on the bed yet to scar. One thing about it is checked: the report names its explicit absolute X/Y target closest to a travel limit, and the head offset that target can take. The stock purge line `G0 X85 Y1` leaves 1.00 mm, so a head whose Y offset is below -1.00 mm stops the print right there ([forum topic 44046](https://forum.snapmaker.com/t/44046), reproduced on the real firmware in [u1-fixpack](https://github.com/DesignMaster-Solutions/u1-fixpack#start-line-refused-on-some-toolheads-forum-44046)). Compare it with your heads' `extruder_offset` in Moonraker, or pass them (`--offset T3=0.12,-1.40`, repeatable): the report then names the head that runs the start block and says `REFUSED` or `fine` for its offset. Moves after a macro or in relative mode are not guessed.
