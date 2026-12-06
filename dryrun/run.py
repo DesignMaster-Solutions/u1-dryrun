@@ -82,6 +82,9 @@ def main():
     ap.add_argument("--offset", action="append", metavar="T3=0.12,-1.4",
                     help="X,Y extruder_offset of a head (Moonraker); with the head that starts the print, the "
                          "start block line closest to a limit is judged refused or fine; repeatable")
+    ap.add_argument("--against", metavar="REPORT.json",
+                    help="report.json of an earlier run of the same print (say, before a post-processor): a head "
+                         "whose filament differs by more than 2%% is reported")
     args = ap.parse_args()
     text = prep_gcode.read_gcode(args.gcode)
     try:
@@ -105,6 +108,11 @@ def main():
     result.update(file=os.path.basename(args.gcode), klippy_rc=rc, timeout_s=limit, unmapped_filaments=prep_gcode.unmapped_filaments(text, maps),
                   start_margin=start_margin,
                   skips=[{"object": n, "line": l} for n, l in skips])
+    if args.against:
+        with open(args.against) as f:
+            base = json.load(f)
+        result.update(against=base.get("file") or os.path.basename(args.against),
+                      filament_changes=report.filament_changes(result, base))
     with open(os.path.join(args.out, "report.json"), "w") as f:
         json.dump(result, f, indent=2)
     with open(os.path.join(args.out, "report.html"), "w") as f:
@@ -112,7 +120,7 @@ def main():
     print(report.summary(result))
     if result["errors"] or rc != 0:
         return 2
-    return 1 if result["scars"] or result["drags"] or result["crossings"] else 0
+    return 1 if result["scars"] or result["drags"] or result["crossings"] or result.get("filament_changes") else 0
 
 
 if __name__ == "__main__":

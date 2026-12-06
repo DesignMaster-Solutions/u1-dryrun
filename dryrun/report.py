@@ -23,6 +23,27 @@ def crossing_lines(r, show=5):
     return out
 
 
+def filament_changes(r, base, tol=0.02):
+    """Heads whose filament differs from a baseline run of the same print by more than tol (and 1 mm).
+    The firmware accepts any amount of filament, so an over-extruding post-processor still runs clean
+    (u1skew 0.3.0 on a two-head file: 8281 mm on T0 against 963 mm, forum 44673)."""
+    tools, old = r["tools"], base.get("tools") or {}
+    out = []
+    for name in sorted(set(tools) | set(old)):
+        a = (old.get(name) or {}).get("extruded_mm", 0.0)
+        b = (tools.get(name) or {}).get("extruded_mm", 0.0)
+        if abs(b - a) > max(tol * a, 1.0):
+            out.append({"tool": name, "base_mm": a, "mm": b})
+    return out
+
+
+def filament_lines(r):
+    return ["FILAMENT %s: %.0f mm here, %.0f mm in %s%s" % (
+        c["tool"], c["mm"], c["base_mm"], r.get("against", "the baseline"),
+        " (%.1fx)" % (c["mm"] / c["base_mm"]) if c["base_mm"] else "")
+        for c in r.get("filament_changes") or []]
+
+
 def timeout_line(r):
     if r.get("klippy_rc") == -1:
         return ("NOT FINISHED: the firmware run was cut after %d s of computing, so the end of the file was not"
@@ -45,7 +66,7 @@ def summary(r):
     for s in r["scars"]:
         out.append("SCAR line %d (%s, %s): %s -> %s at Z%.2f crosses %.1f mm of finished surface, clearance %.2f mm"
                    % (s["line"], s["source"], s["tool"], s["from"], s["to"], s["z"], s["length_mm"], s["clearance_mm"]))
-    out += crossing_lines(r) + drag_lines(r)
+    out += crossing_lines(r) + drag_lines(r) + filament_lines(r)
     if timeout_line(r):
         out.append(timeout_line(r))
     if r.get("skipped_commands"):
@@ -70,7 +91,8 @@ def summary(r):
                        % (v["head"], m["axis"], v["offset_mm"], m["axis"], v["sent"],
                           "REFUSED, the print stops at line %d (Move out of range)" % m["line"] if v["refused"]
                           else "fine"))
-    if not r["errors"] and not r["scars"] and not r.get("drags") and not r.get("crossings") and not timeout_line(r):
+    if not r["errors"] and not r["scars"] and not r.get("drags") and not r.get("crossings") and not timeout_line(r) \
+            and not r.get("filament_changes"):
         out.append("clean: firmware accepted every command, no travel across a finished surface")
     return "\n".join(out)
 
@@ -89,7 +111,7 @@ def render(r):
         for s in r["scars"]
     )
     errors = "".join("<p class=err>Line %d: %s</p>" % (e["line"], html.escape(e["message"])) for e in r["errors"])
-    errors += "".join("<p class=err>%s</p>" % html.escape(d) for d in crossing_lines(r) + drag_lines(r) + [timeout_line(r) or ""] if d)
+    errors += "".join("<p class=err>%s</p>" % html.escape(d) for d in crossing_lines(r) + drag_lines(r) + filament_lines(r) + [timeout_line(r) or ""] if d)
     table = ("<table><tr><th>G-code line</th><th>Issued by</th><th>Tool</th><th>Z</th>"
              "<th>Length over surface (mm)</th><th>Clearance (mm)</th></tr>%s</table>" % rows) if rows else "<p>No scars.</p>"
     return """<!doctype html><meta charset=utf-8><title>u1-dryrun: %s</title>
