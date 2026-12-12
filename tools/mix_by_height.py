@@ -30,7 +30,7 @@ def shares(lines, bands=5):
         if m:
             head = int(m.group(1))
             continue
-        if not started or not line.startswith("G1"):
+        if not started or not re.match(r"G[123]\s", line):  # arcs carry E too; G10/G11 do not move
             continue
         mz = re.search(r" Z([\d.]+)", line)
         if mz:

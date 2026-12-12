@@ -28,6 +28,12 @@ class MixByHeightTest(unittest.TestCase):
         self.assertAlmostEqual(rows[0][2][0], 80.0)
         self.assertAlmostEqual(rows[1][2][0], 20.0)
 
+    def test_arc_moves_count_and_firmware_retract_does_not(self):
+        # arc fitting writes part of the extrusion as G2/G3 (forum 44126 post 12: 571 arcs, 349.9 mm3)
+        lines = layer(0.2, 0, 1) + ["G2 X12 Y12 I1 J0 E3", "G10", "T1", "G3 X5 Y5 I-1 J0 E4", "G11 E9"]
+        rows, _ = mh.shares(lines, 1)
+        self.assertEqual(rows[0][2], {0: 50.0, 1: 50.0})
+
 
 if __name__ == "__main__":
     unittest.main()
