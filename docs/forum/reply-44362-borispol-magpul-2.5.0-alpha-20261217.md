@@ -1,4 +1,4 @@
-@Mr.Borispol, @magpul, the December build is out, Snapmaker Orca 2.5.0-alpha, and the head no longer comes down at the dock. I sliced the same projects again, unchanged (macOS, command line). Tool changes where the new head is lowered before it moves to the tower, 2.4.2 against 2.5.0-alpha:
+@Mr.Borispol, @magpul, I promised you this in the [2.4.1 topic](https://forum.snapmaker.com/t/43745), which is archived now, so I am posting it here. The December build is out, Snapmaker Orca 2.5.0-alpha, and the head no longer comes down at the dock. I sliced the same projects again, unchanged (macOS, command line). Tool changes where the new head is lowered before it moves to the tower, 2.4.2 against 2.5.0-alpha:
 
 - KOI Fish: 222 of 453, now 0 of 453
 - Bounding Bunny, plate 3: 94 of 186, now 0 of 186
