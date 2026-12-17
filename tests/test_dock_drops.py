@@ -26,6 +26,8 @@ class DockDropsTest(unittest.TestCase):
         # the numbers of docs/orca-2.4.1-dock-travel.md, "Small reproduction"
         for name, want in (("tower-right-edge-orca-2.4.1.3mf", (15, 8, 4525)),
                            ("tower-right-edge-orca-2.4.1-wall-gap-off.gcode.gz", (15, 15, 2106)),
+                           ("tower-right-edge-orca-2.4.2.gcode.gz", (15, 8, 4518)),
+                           ("tower-right-edge-orca-2.5.0-alpha.gcode.gz", (15, 0, None)),   # #1168 fixed
                            ("sign-orca-2.4.0.gcode.gz", (15, 0, None))):
             total, drops = dd.find(dd.read_lines(os.path.join(EX, name)))
             self.assertEqual((total, len(drops), drops[0][0] if drops else None), want, name)

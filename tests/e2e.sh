@@ -35,6 +35,13 @@ run tower-right-edge-orcaslicer-2.5.0-rc.gcode.gz 0
 run tower-right-edge-orca-2.4.2-alpha.gcode.gz 1
 [ "$(echo "$out" | grep -c "^CROSSING line \(9721\|14874\|20457\) ")" = 3 ] || { echo "FAIL tower-right-edge 2.4.2-alpha: expected the 3 crossings at lines 9721, 14874, 20457"; exit 1; }
 [ "$(echo "$out" | grep -c "^SCAR ")" = 1 ] || { echo "FAIL tower-right-edge 2.4.2-alpha: expected only the dock-drop scar, the final purge is gone"; exit 1; }
+# #1168 fixed: the same project from the official 2.5.0-alpha has no crossing and no scar.
+run tower-right-edge-orca-2.5.0-alpha.gcode.gz 0
+# "No sparse layers" with the block between the tower and the docks (docs/orca-2.5.0-alpha-status.md): 2.4.2 sends the
+# new head through the block at Z1.7, 2.5.0-alpha lifts first.
+run no-sparse-layers-tower-in-front-orca-2.4.2.gcode.gz 1
+echo "$out" | grep -q '^CROSSING line 18922 ' || { echo "FAIL tower in front 2.4.2: expected the crossing at line 18922"; exit 1; }
+run no-sparse-layers-tower-in-front-orca-2.5.0-alpha.gcode.gz 0
 run out-of-range.gcode 2
 # What if I skip an object mid-print? Clean without the skip; with it the stock firmware (2.0.0 and
 # 2.1.0, Snapmaker/u1-klipper#22) drags the head 70 mm across the bed on the E-only chute prime.
