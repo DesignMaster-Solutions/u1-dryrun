@@ -39,6 +39,10 @@ class DroppedToolChangesTest(unittest.TestCase):
         # OrcaSlicer#1124 gist, unchanged, official Snapmaker Orca 2.4.2-alpha (macOS command line)
         self.assertEqual(dt.main(["x", os.path.join(EX, "dropped-toolchanges-orca-2.4.2-alpha.gcode.gz")]), 1)
 
+    def test_2_5_0_alpha_slice_of_the_reporters_files_still_selects_one_head(self):
+        # same gist, official Snapmaker Orca 2.5.0-alpha (macOS arm, command line), 20 Dec 2026: not fixed
+        self.assertEqual(dt.main(["x", os.path.join(EX, "dropped-toolchanges-orca-2.5.0-alpha.gcode.gz")]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

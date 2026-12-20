@@ -54,6 +54,20 @@ or later, read its clearance lines and run the firmware replay before taking it 
 
 ## Still there
 
+Dropped tool changes, [#1124](https://github.com/Snapmaker/OrcaSlicer/issues/1124): not fixed. Re-sliced on 20 Dec 2026 from the
+reporter's gist, unchanged, with the 2.4.2 release and this alpha (same command line as the issue):
+
+| run | 2.4.2 | 2.5.0-alpha |
+|---|---|---|
+| `process.json` + `original.3mf` | `0.00, 0.00, 0.00, 6.88` g, `T3` only, no `; toolchange #N` | same |
+| `check-categories.json` (all four `filament_adhesiveness_category` entries) | `0.00, 0.00, 5.91, 1.09` g, `T2` and `T3`, 9 tool changes | same |
+
+All four runs exit 0. `tools/dropped_toolchanges.py` exits 1 on both broken files and 0 on both workaround files; the alpha file is
+[`examples/dropped-toolchanges-orca-2.5.0-alpha.gcode.gz`](../examples/dropped-toolchanges-orca-2.5.0-alpha.gcode.gz) and runs in
+the tests. On 20 Dec another U1 owner [reported the same on 2.4.2](https://github.com/Snapmaker/OrcaSlicer/issues/1124) with an
+11-plate project: the full six-entry array brought back 43 tool changes on three plates. The fix proposed in #1139 is not in this
+alpha.
+
 `tools/check.py` on the KOI project still reports the brim of an object printed by another head than the object itself
 ([forum 44193](https://forum.snapmaker.com/t/44193)).
 
