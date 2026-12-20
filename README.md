@@ -88,7 +88,7 @@ As a fidelity check, the firmware's own motion time lands next to the slicer's e
 
 ## How it works
 
-1. `Dockerfile` builds the pinned `u1-klipper` commit (Snapmaker's firmware 2.1.0, released 4 November 2026; `--build-arg U1_KLIPPER_REF=93cb12f` builds 2.0.0, and CI runs every check on both) and generates the data dictionaries for its MCUs from Snapmaker's own Kconfig files.
+1. `Dockerfile` builds the pinned `u1-klipper` commit (Snapmaker's firmware 2.1.0, released 4 November 2026; `--build-arg U1_KLIPPER_REF=93cb12f` builds 2.0.0 and `ec74215` builds 2.2.0, released 16 December 2026; CI runs every check on all three) and generates the data dictionaries for its MCUs from Snapmaker's own Kconfig files.
 2. `dryrun/prep_cfg.py` comments out the config sections that talk to hardware or services absent here (MQTT, RFID, accelerometers, physical homing). Everything else loads as shipped.
 3. `dryrun/prep_gcode.py` tags each move with its line number, homes all axes before the first line, replaces the slicer's start block with `G28` and the first tool, and turns non-ASCII characters (the U1 start G-code has Chinese comments) into `_`, because Klipper's batch reader drops any 4 KB block that cuts a UTF-8 character.
 4. `dryrun/dryrun_tracer.py` is a Klipper extras module. It records every `toolhead.move`, turns `G28` into "the axis is at its endstop", and simulates the dock: at the dock Y, sliding X onto a tool's park X releases it and sliding off grabs it. That lets the firmware's own `_cmd_SWITCH_EXTRUDER` run its full sequence and pass its own park and pick checks.
