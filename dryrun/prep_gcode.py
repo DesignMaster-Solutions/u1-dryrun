@@ -1,5 +1,6 @@
 """Copy a G-code file, tagging every move with its source line so findings can point at it."""
 import gzip
+import os
 import re
 import sys
 import zipfile
@@ -7,14 +8,34 @@ import zipfile
 MOVE = re.compile(r"^\s*G[0123](\s|$)", re.I)
 
 
-def read_gcode(path):
-    if path.endswith(".3mf"):
+def plate_names(path):
+    """The sliced plates inside a .3mf, plate_2 before plate_10; empty for a plain G-code file."""
+    if not path.endswith(".3mf"):
+        return []
+    with zipfile.ZipFile(path) as z:
+        return sorted((n for n in z.namelist() if n.endswith(".gcode")), key=lambda n: (len(n), n))
+
+
+def read_gcode(path, plate=None):
+    names = plate_names(path)
+    name = f"Metadata/plate_{plate}.gcode" if plate else (names or [None])[0]
+    if path.endswith(".3mf") or plate:
+        if name not in names:
+            raise ValueError(f"no sliced plate {plate or ''} in {path}".replace("  ", " "))
         with zipfile.ZipFile(path) as z:
-            name = next(n for n in z.namelist() if n.endswith(".gcode"))
             return z.read(name).decode("utf-8", "replace")
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt", errors="replace") as f:
         return f.read()
+
+
+def file_label(path, plate=None):
+    """File name for the report; with several plates it says which one ran and that the others did not."""
+    names = plate_names(path)
+    if len(names) < 2:
+        return os.path.basename(path)
+    ran = f"plate {plate}" if plate else os.path.basename(names[0])[:-6].replace("_", " ")
+    return f"{os.path.basename(path)} ({ran} only, {len(names)} plates in the file: run the others with --plate N)"
 
 
 # Kept from the start block: machine state only. The rest (nozzle wipes, probing, purge line)

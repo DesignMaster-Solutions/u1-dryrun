@@ -78,12 +78,15 @@ def reply(summary, rc, version, run_url, checks=""):
         1: "**Scar found.** At least one travel crosses a surface that is already printed, with no clearance.",
         2: "**The firmware rejected this file.** It would stop the print at the line below.",
     }.get(rc, "**The check did not finish.** Nothing below is a verdict on the file.")
+    if "plates in the file: run the others" in summary:
+        verdict += (" **This covers one plate only.** To check another one here, open an issue with that plate "
+                    "exported on its own.")
     summary = summary.replace("```", "'''")[:55000]
     text = ""
     if checks.strip():
         text = ("\n\nSeparately, the checks that read the file as text, with no firmware (`tools/check.py`). They look "
                 "for patterns owners have reported on the forum and say nothing about a scar:\n\n"
-                "```\n%s\n```" % checks.replace("```", "'''").strip()[:5000])
+                "```\n%s\n```" % checks.replace("```", "'''").strip()[-5000:])  # the verdict lines are the last ones
     return (
         f"{verdict}\n\n"
         f"Run through Snapmaker's u1-klipper, firmware {version}, in batch mode:\n\n"

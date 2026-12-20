@@ -9,12 +9,13 @@ slice with `enable_prime_tower = 1` has none. So "tower in the file, one head se
 the tool changes were dropped. This reads the G-code as text, without the firmware.
 
 Usage: python3 dropped_toolchanges.py file.gcode|file.gcode.gz|sliced.3mf
-Exit code: 0 fine, 1 tower with a single head, 2 not a sliced file.
+A .3mf with several sliced plates is checked plate by plate.
+Exit code: 0 fine, 1 tower with a single head (on any plate), 2 not a sliced file.
 """
 import re
 import sys
 
-from dock_drops import read_lines
+from dock_drops import each_plate, plates, read_lines
 
 TOOL = re.compile(r"^T(\d+)\s*(;.*)?$")
 
@@ -38,6 +39,8 @@ def main(argv):
     if len(argv) != 2:
         print(__doc__.strip().split("\n\n")[-1])
         return 2
+    if len(plates(argv[1])) > 1:
+        return each_plate(argv[1], lambda p: main([argv[0], p]))
     try:
         heads, tower, used = find(read_lines(argv[1]))
     except (OSError, ValueError) as e:
@@ -52,7 +55,7 @@ def main(argv):
     if tower and len(heads) == 1:
         print(f"DROPPED TOOL CHANGES: {tower} prime tower blocks, but only {names} is ever selected.")
         print("The slicer planned more than one filament and wrote a single-head file: every colour")
-        print("prints with that head. Known on Snapmaker Orca 2.4.1 and 2.4.2-alpha (OrcaSlicer#1124, #1130). Do not print it.")
+        print("prints with that head. Known on Snapmaker Orca 2.4.1 to 2.5.0-alpha (OrcaSlicer#1124, #1130). Do not print it.")
         return 1
     print(f"ok: heads selected {names}; prime tower blocks {tower}")
     return 0

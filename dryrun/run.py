@@ -85,9 +85,10 @@ def main():
     ap.add_argument("--against", metavar="REPORT.json",
                     help="report.json of an earlier run of the same print (say, before a post-processor): a head "
                          "whose filament differs by more than 2%% is reported")
+    ap.add_argument("--plate", type=int, metavar="N", help="which plate of a .3mf with several (default: the first)")
     args = ap.parse_args()
-    text = prep_gcode.read_gcode(args.gcode)
     try:
+        text = prep_gcode.read_gcode(args.gcode, args.plate)
         maps = prep_gcode.parse_maps(args.map)
         offsets = prep_gcode.parse_offsets(args.offset)
         skips = prep_gcode.parse_skips(args.skip, text)
@@ -105,7 +106,7 @@ def main():
     start_margin = prep_gcode.start_block_margin(text.splitlines())
     if start_margin:
         start_margin["verdict"] = prep_gcode.start_verdict(start_margin, offsets, maps)
-    result.update(file=os.path.basename(args.gcode), klippy_rc=rc, timeout_s=limit, unmapped_filaments=prep_gcode.unmapped_filaments(text, maps),
+    result.update(file=prep_gcode.file_label(args.gcode, args.plate), klippy_rc=rc, timeout_s=limit, unmapped_filaments=prep_gcode.unmapped_filaments(text, maps),
                   start_margin=start_margin,
                   skips=[{"object": n, "line": l} for n, l in skips])
     if args.against:

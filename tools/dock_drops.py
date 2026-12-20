@@ -12,22 +12,53 @@ Usage: python3 dock_drops.py file.gcode|file.gcode.gz|sliced.3mf
 Exit code: 0 none at the height already printed, 1 at least one, 2 not a sliced file.
 """
 import gzip
+import os
 import re
 import sys
+import tempfile
 import zipfile
 
 TOOL = re.compile(r"^T\d+\s*(;.*)?$")
 MOVE = re.compile(r"^G[0-3]\s")
 AXIS = re.compile(r"\b([XYZ])-?[\d.]")
+PLATE = re.compile(r"Metadata/plate_(\d+)\.gcode$")
+
+
+def plates(path):
+    """Numbers of the sliced plates in a .3mf, in order; empty for a plain G-code file."""
+    if not zipfile.is_zipfile(path):
+        return []
+    with zipfile.ZipFile(path) as z:
+        return sorted(int(m.group(1)) for m in (PLATE.match(n) for n in z.namelist()) if m)
+
+
+def each_plate(path, run):
+    """Call run(gcode path) for every plate of a .3mf; 1 if any plate is reported, else the worst code."""
+    codes = {}
+    for n in plates(path):
+        print(f"=== plate {n}")
+        with tempfile.TemporaryDirectory() as d, zipfile.ZipFile(path) as z:
+            one = os.path.join(d, f"plate_{n}.gcode")
+            with open(one, "wb") as f:
+                f.write(z.read(f"Metadata/plate_{n}.gcode"))
+            codes[n] = run(one)
+    bad = [str(n) for n, rc in codes.items() if rc == 1]
+    unread = [str(n) for n, rc in codes.items() if rc not in (0, 1)]
+    print(f"=== {len(codes)} plates: " + (f"reported on plate {', '.join(bad)}" if bad else "none reported")
+          + (f"; could not check plate {', '.join(unread)}" if unread else ""))
+    return 1 if bad else 2 if unread else 0
 
 
 def read_lines(path):
     if zipfile.is_zipfile(path):
+        found = plates(path)
+        if not found:
+            raise ValueError("no sliced plate in this .3mf (slice it and export the plate first)")
+        if len(found) > 1:  # reading one and staying quiet about the rest would call them fine
+            raise ValueError(f"{len(found)} sliced plates in this .3mf: run tools/check.py, which reads them all, "
+                             "or export one plate")
         with zipfile.ZipFile(path) as z:
-            names = sorted(n for n in z.namelist() if re.match(r"Metadata/plate_\d+\.gcode$", n))
-            if not names:
-                raise ValueError("no sliced plate in this .3mf (slice it and export the plate first)")
-            return z.read(names[0]).decode("utf-8", "replace").split("\n")
+            return z.read(f"Metadata/plate_{found[0]}.gcode").decode("utf-8", "replace").split("\n")
     with open(path, "rb") as f:
         raw = f.read()
     if raw[:2] == b"\x1f\x8b":

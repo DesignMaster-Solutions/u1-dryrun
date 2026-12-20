@@ -65,7 +65,7 @@ reporter's gist, unchanged, with the 2.4.2 release and this alpha (same command 
 All four runs exit 0. `tools/dropped_toolchanges.py` exits 1 on both broken files and 0 on both workaround files; the alpha file is
 [`examples/dropped-toolchanges-orca-2.5.0-alpha.gcode.gz`](../examples/dropped-toolchanges-orca-2.5.0-alpha.gcode.gz) and runs in
 the tests. On 20 Dec another U1 owner [reported the same on 2.4.2](https://github.com/Snapmaker/OrcaSlicer/issues/1124) with an
-11-plate project: the full six-entry array brought back 43 tool changes on three plates. The fix proposed in #1139 is not in this
+11-plate project: the full six-entry array brought back 43 tool changes on three plates, and `tools/dropped_toolchanges.py` [flagged exactly those three](https://github.com/Snapmaker/OrcaSlicer/issues/1124#issuecomment-7892188900) out of 11. The fix proposed in #1139 is not in this
 alpha.
 
 `tools/check.py` on the KOI project still reports the brim of an object printed by another head than the object itself
