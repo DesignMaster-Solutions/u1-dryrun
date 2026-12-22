@@ -39,7 +39,7 @@ Releases: https://github.com/DesignMaster-Solutions/u1-dryrun/releases (zip of t
   ```
   Then log out and back in, or reboot, so the group change applies. `docker version` should list both Client and Server without a permission error. `$USER` is typed as is; the shell fills in your login name.
 
-Demo video, 2 minutes: https://designmaster-solutions.github.io/u1-dryrun/demo.mp4 (real output, synthetic voice). Sample reports from real runs: [Orca 2.4.0, clean](https://designmaster-solutions.github.io/u1-dryrun/sample/orca-2.4.0.html) [Orca 2.4.1, scar](https://designmaster-solutions.github.io/u1-dryrun/sample/orca-2.4.1.html), and [the 2.4.1 file that scratched a real print](https://designmaster-solutions.github.io/u1-dryrun/sample/pipewrx-helado-2.4.1.html).
+Demo video, 2 minutes: https://youtu.be/YZrh69iKp6E ([mp4](https://designmaster-solutions.github.io/u1-dryrun/demo.mp4), real output, synthetic voice). Sample reports from real runs: [Orca 2.4.0, clean](https://designmaster-solutions.github.io/u1-dryrun/sample/orca-2.4.0.html) [Orca 2.4.1, scar](https://designmaster-solutions.github.io/u1-dryrun/sample/orca-2.4.1.html), and [the 2.4.1 file that scratched a real print](https://designmaster-solutions.github.io/u1-dryrun/sample/pipewrx-helado-2.4.1.html).
 
 ## What it found first
 
