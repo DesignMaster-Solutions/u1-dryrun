@@ -1,5 +1,7 @@
 # u1-dryrun
 
+**Community voting is open until 3 January 2027, 23:59 UTC.** If this tool is useful to you, you can vote for it (card #43986) in the [Cash Fund gallery](https://app.easypromosapp.com/gallery/3055899/426629). One ballot per person, 10 different projects, email confirmation required.
+
 Run a sliced G-code file through Snapmaker's real U1 firmware code, on your laptop or in CI, with no printer attached. In seconds you learn whether the firmware would stop the print, and whether the nozzle would drag across a surface that is already finished.
 
 It runs [Snapmaker/u1-klipper](https://github.com/Snapmaker/u1-klipper) in Klipper's batch mode with Snapmaker's own `printer.cfg`, kinematics, limits and tool-change code. There is no reimplementation of the firmware: if the firmware changes, rebuild against the new commit.
